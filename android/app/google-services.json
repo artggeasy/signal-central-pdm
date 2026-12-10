@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "911835590547",
+    "project_id": "signal-central",
+    "storage_bucket": "signal-central.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:911835590547:android:e297003be32610876f8266",
+        "android_client_info": {
+          "package_name": "com.example.signal_central"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-V8zzGK2V-IA8DTjjx6iFDVkxXjBUDy8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
