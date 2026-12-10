@@ -1,3 +1,4 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import '../models/agendamento.dart';
@@ -13,27 +14,64 @@ class AulaAoVivoScreen extends StatefulWidget {
 }
 
 class _AulaAoVivoScreenState extends State<AulaAoVivoScreen> {
-  late VideoPlayerController _controller;
+  late VideoPlayerController _videoController;
+  CameraController? _cameraController;
+
   bool _videoPronto = false;
+  bool _cameraPronta = false;
   bool _maoLevantada = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset('assets/videos/aula_libras.mp4')
-      ..initialize().then((_) {
-        if (!mounted) return;
-        setState(() => _videoPronto = true);
-        _controller.setLooping(true);
-        _controller.play();
-      }).catchError((_) {
-        // Fallback visual caso o mp4 ainda não esteja na pasta assets
-      });
+    _iniciarVideoProfessor();
+    _iniciarCameraAluno();
+  }
+
+  Future<void> _iniciarVideoProfessor() async {
+    _videoController =
+        VideoPlayerController.asset('assets/videos/aula_libras.mp4');
+    try {
+      await _videoController.initialize();
+      if (!mounted) return;
+      await _videoController.setVolume(1.0); // Evita bloqueio de autoplay no Chrome
+      await _videoController.setLooping(true);
+      await _videoController.play();
+      setState(() => _videoPronto = true);
+    } catch (_) {
+      // Mantém fallback visual caso o mp4 não esteja na pasta assets
+    }
+  }
+
+  Future<void> _iniciarCameraAluno() async {
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) return;
+
+      // Prefere câmera frontal se existir (mobile), senão pega a webcam padrão
+      final cameraEscolhida = cameras.firstWhere(
+        (c) => c.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      );
+
+      _cameraController = CameraController(
+        cameraEscolhida,
+        ResolutionPreset.low,
+        enableAudio: false,
+      );
+
+      await _cameraController!.initialize();
+      if (!mounted) return;
+      setState(() => _cameraPronta = true);
+    } catch (_) {
+      // Fallback caso a permissão da câmera seja negada
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _videoController.dispose();
+    _cameraController?.dispose();
     super.dispose();
   }
 
@@ -44,12 +82,18 @@ class _AulaAoVivoScreenState extends State<AulaAoVivoScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            // Fundo: Vídeo do Professor ou Simulação Visual
+            // Fundo: Vídeo do Professor em tela cheia
             Center(
               child: _videoPronto
-                  ? AspectRatio(
-                      aspectRatio: _controller.value.aspectRatio,
-                      child: VideoPlayer(_controller),
+                  ? SizedBox.expand(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        child: SizedBox(
+                          width: _videoController.value.size.width,
+                          height: _videoController.value.size.height,
+                          child: VideoPlayer(_videoController),
+                        ),
+                      ),
                     )
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -147,46 +191,57 @@ class _AulaAoVivoScreenState extends State<AulaAoVivoScreen> {
               ),
             ),
 
-            // Miniatura "VOCÊ"
+            // Miniatura "VOCÊ" com Câmera Real (ou ícone fallback)
             Positioned(
               top: 84,
               right: 16,
               child: Container(
-                width: 105,
-                height: 145,
+                width: 110,
+                height: 150,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade800,
+                  color: Colors.grey.shade900,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white24, width: 2),
+                  border: Border.all(color: Colors.white38, width: 2),
                 ),
-                child: Stack(
-                  children: [
-                    const Center(
-                      child: Icon(Icons.person, size: 42, color: Colors.white54),
-                    ),
-                    Positioned(
-                      bottom: 8,
-                      left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_cameraPronta && _cameraController != null)
+                        CameraPreview(_cameraController!)
+                      else
+                        const Center(
+                          child: Icon(
+                            Icons.person,
+                            size: 42,
+                            color: Colors.white54,
+                          ),
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Text(
-                          'VOCÊ',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                      Positioned(
+                        bottom: 8,
+                        left: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text(
+                            'VOCÊ',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
