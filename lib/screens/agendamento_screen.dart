@@ -4,6 +4,7 @@ import '../models/agendamento.dart';
 import '../models/professor.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatar_usuario.dart';
 
 class AgendamentoScreen extends ConsumerStatefulWidget {
   final Professor professor;
@@ -93,7 +94,6 @@ class _AgendamentoScreenState extends ConsumerState<AgendamentoScreen> {
         ),
       );
 
-      // Vai direto para a Aula ao Vivo simulada (ou volta para o início)
       final agendamentoSalvo = Agendamento(
         id: idCriado,
         alunoId: novoAgendamento.alunoId,
@@ -138,7 +138,7 @@ class _AgendamentoScreenState extends ConsumerState<AgendamentoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Resumo Professor
+            // Resumo Professor com AvatarUsuario
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -147,14 +147,10 @@ class _AgendamentoScreenState extends ConsumerState<AgendamentoScreen> {
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundColor: AppTheme.surfaceContainerLow,
-                    child: const Icon(
-                      Icons.person,
-                      color: AppTheme.primary,
-                      size: 32,
-                    ),
+                  AvatarUsuario(
+                    fotoUrl: widget.professor.fotoUrl,
+                    nome: widget.professor.nome,
+                    raio: 28,
                   ),
                   const SizedBox(width: 14),
                   Expanded(

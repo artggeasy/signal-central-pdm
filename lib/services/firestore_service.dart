@@ -13,6 +13,7 @@ class FirestoreService {
     if (profSnap.docs.isEmpty) {
       await _db.collection('professores').doc('prof_clesivane').set({
         'nome': 'Professora Clesivane',
+        'fotoUrl': 'assets/images/clesivane.jpeg',
         'titulo': 'Intérprete de Libras',
         'bio':
             'Olá! Eu sou Clesivane, uma educadora apaixonada dedicada a conectar as comunidades surda e ouvinte por meio da Libras (Língua Brasileira de Sinais). Com mais de uma década de experiência em educação bilíngue e interpretação judicial, minhas aulas são focadas na conversação natural, nas nuances culturais e no domínio técnico da língua.',
@@ -32,6 +33,7 @@ class FirestoreService {
 
       await _db.collection('professores').doc('prof_luis').set({
         'nome': 'Luis Fernando',
+        'fotoUrl': 'assets/images/luis_fernando.jpeg',
         'titulo': 'Mestre em Ed. Especial',
         'bio':
             'Especialista em didática bilíngue para iniciantes e contexto acadêmico. Aulas práticas com foco em expressão facial e gramática espacial da Libras.',
@@ -104,5 +106,19 @@ class FirestoreService {
         .collection('agendamentos')
         .doc(avaliacao.agendamentoId)
         .update({'status': 'Concluído'});
+  }
+  Future<void> atualizarFotoUsuario(String uid, String? novaFotoUrl) async {
+    await _db.collection('usuarios').doc(uid).set(
+      {'fotoUrl': novaFotoUrl},
+      SetOptions(merge: true),
+    );
+  }
+
+  Stream<String?> streamFotoUsuario(String uid) {
+    return _db
+        .collection('usuarios')
+        .doc(uid)
+        .snapshots()
+        .map((doc) => doc.data()?['fotoUrl'] as String?);
   }
 }

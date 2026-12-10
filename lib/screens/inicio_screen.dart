@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/professor.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatar_usuario.dart';
 
 class InicioScreen extends ConsumerWidget {
   final void Function(Professor professor) onSelecionarProfessor;
@@ -17,6 +18,7 @@ class InicioScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).value;
+    final fotoUsuario = ref.watch(fotoUsuarioProvider).value;
     final professoresAsync = ref.watch(professoresProvider);
     final cursosAsync = ref.watch(cursosProvider);
 
@@ -29,16 +31,10 @@ class InicioScreen extends ConsumerWidget {
         elevation: 0,
         title: Row(
           children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: Colors.white24,
-              child: Text(
-                primeiroNome[0].toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            AvatarUsuario(
+              fotoUrl: fotoUsuario,
+              nome: primeiroNome,
+              raio: 16,
             ),
             const SizedBox(width: 10),
             const Text(
@@ -217,16 +213,32 @@ class InicioScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  width: double.infinity,
                                   color: AppTheme.surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: const Icon(
-                                  Icons.person_rounded,
-                                  size: 54,
-                                  color: AppTheme.primary,
+                                  child: prof.fotoUrl != null
+                                      ? Image.asset(
+                                          prof.fotoUrl!,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) =>
+                                              const Center(
+                                            child: Icon(
+                                              Icons.person_rounded,
+                                              size: 54,
+                                              color: AppTheme.primary,
+                                            ),
+                                          ),
+                                        )
+                                      : const Center(
+                                          child: Icon(
+                                            Icons.person_rounded,
+                                            size: 54,
+                                            color: AppTheme.primary,
+                                          ),
+                                        ),
                                 ),
                               ),
                             ),

@@ -4,6 +4,7 @@ import '../models/agendamento.dart';
 import '../models/avaliacao.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatar_usuario.dart';
 
 class AvaliarAulaScreen extends ConsumerStatefulWidget {
   final Agendamento agendamento;
@@ -71,6 +72,16 @@ class _AvaliarAulaScreenState extends ConsumerState<AvaliarAulaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Busca a foto do professor carregado pelo Riverpod
+    final professores = ref.watch(professoresProvider).value ?? [];
+    String? fotoProfessor;
+    for (final p in professores) {
+      if (p.id == widget.agendamento.professorId) {
+        fotoProfessor = p.fotoUrl;
+        break;
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Avalie sua Aula'),
@@ -82,7 +93,7 @@ class _AvaliarAulaScreenState extends ConsumerState<AvaliarAulaScreen> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // Card Professor
+            // Card Professor com AvatarUsuario
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -91,14 +102,10 @@ class _AvaliarAulaScreenState extends ConsumerState<AvaliarAulaScreen> {
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: AppTheme.surfaceContainerLow,
-                    child: const Icon(
-                      Icons.person,
-                      size: 34,
-                      color: AppTheme.primary,
-                    ),
+                  AvatarUsuario(
+                    fotoUrl: fotoProfessor,
+                    nome: widget.agendamento.professorNome,
+                    raio: 30,
                   ),
                   const SizedBox(width: 14),
                   Expanded(

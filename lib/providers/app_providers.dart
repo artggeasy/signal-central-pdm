@@ -36,3 +36,9 @@ final agendamentosUsuarioProvider = StreamProvider<List<Agendamento>>((ref) {
   if (user == null) return Stream.value([]);
   return ref.watch(firestoreServiceProvider).streamAgendamentosAluno(user.uid);
 });
+
+final fotoUsuarioProvider = StreamProvider<String?>((ref) {
+  final user = ref.watch(authStateProvider).value;
+  if (user == null) return Stream.value(null);
+  return ref.watch(firestoreServiceProvider).streamFotoUsuario(user.uid);
+});

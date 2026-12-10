@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/professor.dart';
 import '../theme/app_theme.dart';
+import '../widgets/avatar_usuario.dart';
 
 class PerfilProfessorScreen extends StatefulWidget {
   final Professor professor;
@@ -48,7 +49,7 @@ class _PerfilProfessorScreenState extends State<PerfilProfessorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Card Superior do Professor
+            // Card Superior do Professor com AvatarUsuario
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -61,14 +62,10 @@ class _PerfilProfessorScreenState extends State<PerfilProfessorScreen> {
                   Stack(
                     alignment: Alignment.bottomRight,
                     children: [
-                      CircleAvatar(
-                        radius: 44,
-                        backgroundColor: AppTheme.surfaceContainerLow,
-                        child: const Icon(
-                          Icons.person_rounded,
-                          size: 50,
-                          color: AppTheme.primary,
-                        ),
+                      AvatarUsuario(
+                        fotoUrl: prof.fotoUrl,
+                        nome: prof.nome,
+                        raio: 44,
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -309,7 +306,7 @@ class _PerfilProfessorScreenState extends State<PerfilProfessorScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Grade de Horários (amarelo quando selecionado, conforme DESIGN.md)
+            // Grade de Horários
             Wrap(
               spacing: 10,
               runSpacing: 10,
